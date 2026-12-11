@@ -6,7 +6,7 @@
   <a href="https://github.com/b0l0k/BTCPayServer.Plugins.OpenPatron/actions/workflows/dotnet.yml">
     <img alt="Build" src="https://github.com/b0l0k/BTCPayServer.Plugins.OpenPatron/actions/workflows/dotnet.yml/badge.svg">
   </a>
-  <img alt="BTCPay Server 2.0+" src="https://img.shields.io/badge/BTCPay%20Server-2.0%2B-51b13e">
+  <img alt="BTCPay Server 2.5+" src="https://img.shields.io/badge/BTCPay%20Server-2.5%2B-51b13e">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10.0-512bd4">
   <a href="LICENSE">
     <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
@@ -136,7 +136,7 @@ That includes Bitcoin and Lightning by default, plus compatible BTCPay payment p
 
 ### Requirements
 
-- BTCPay Server `2.0.0` or newer.
+- BTCPay Server `2.5.0` or newer.
 - .NET SDK `10.0.x` for development.
 - The BTCPay Server source submodule initialized under `submodules/btcpayserver`.
 
@@ -162,7 +162,7 @@ dotnet build BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatr
 ### Run fast tests
 
 ```bash
-dotnet test --no-build --verbosity normal --filter "Playwright!=Playwright" BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj
+dotnet test --no-build --project BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj --filter-not-trait "Playwright=Playwright"
 ```
 
 ## Local development
@@ -261,7 +261,7 @@ Recommended local checks:
 
 ```bash
 dotnet build BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj -m:1
-dotnet test --no-build --verbosity normal --filter "Playwright!=Playwright" BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj
+dotnet test --no-build --project BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj --filter-not-trait "Playwright=Playwright"
 ```
 
 Releases are intended to be built by the BTCPay Server plugin builder when a semantic version tag is pushed.

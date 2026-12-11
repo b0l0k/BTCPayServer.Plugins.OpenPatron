@@ -21,4 +21,6 @@ jobs:
       - name: Build
         run: dotnet build BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj -m:1
       - name: Test
-        run: dotnet test --no-build --verbosity normal --filter "Playwright!=Playwright" BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj
+        run: dotnet test --no-build --project BTCPayServer.Plugins.OpenPatron.Tests/BTCPayServer.Plugins.OpenPatron.Tests.csproj --filter-not-trait "Playwright=Playwright"
+        env:
+          PLAYWRIGHT_HEADLESS: "true"
