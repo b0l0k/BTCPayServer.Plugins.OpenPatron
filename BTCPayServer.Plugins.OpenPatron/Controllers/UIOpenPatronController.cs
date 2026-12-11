@@ -271,7 +271,7 @@ public class UIOpenPatronController(
                 HttpContext.Request.GetAbsoluteRoot(),
                 [AppService.GetAppInternalTag(app.Id)]);
 
-            return RedirectToAction(nameof(UIInvoiceController.Checkout), "UIInvoice", new { invoiceId = invoice.Id });
+            return Redirect(linkGenerator.InvoiceCheckoutLink(invoice.Id, Request.GetRequestBaseUrl()));
         }
         catch (BitpayHttpException ex)
         {
@@ -318,7 +318,7 @@ public class UIOpenPatronController(
         ctx.PlanCheckouts.Add(checkout);
         await ctx.SaveChangesAsync();
 
-        return RedirectToAction("PlanCheckout", "UIPlanCheckout", new { area = SubscriptionsPlugin.Area, checkoutId = checkout.Id });
+        return Redirect(linkGenerator.PlanCheckout(checkout.Id, checkout.BaseUrl));
     }
 
     [AllowAnonymous]

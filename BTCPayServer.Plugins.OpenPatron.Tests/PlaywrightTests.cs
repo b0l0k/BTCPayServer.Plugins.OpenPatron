@@ -2,7 +2,6 @@ using System.Threading.Tasks;
 using BTCPayServer.Tests;
 using Microsoft.Playwright;
 using Xunit;
-using Xunit.Abstractions;
 using static Microsoft.Playwright.Assertions;
 
 namespace BTCPayServer.Plugins.OpenPatron.Tests;
@@ -196,6 +195,57 @@ public class PlaywrightTests(ITestOutputHelper helper) : UnitTestBase(helper)
     }
 
     // ── Public page ──
+
+    [Fact]
+    public async Task QuickSupportOpensInvoiceCheckout()
+    {
+        await using var s = CreatePlaywrightTester();
+        await s.StartAsync();
+        await s.RegisterNewUser(true);
+        await s.CreateNewStore();
+        await s.GenerateWallet();
+        var appId = await CreateOpenPatronApp(s);
+
+        await s.Page.Locator("button[name='template'][value='personal']").ClickAsync();
+        await Expect(s.Page.Locator("#page-primary")).ToBeVisibleAsync();
+
+        await s.GoToUrl($"/apps/{appId}/openpatron");
+        await s.Page.Locator("[data-block-type='quick-support'] button[type='submit']").First.ClickAsync();
+
+        await Expect(s.Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/i/[^/?]+$"));
+        await Expect(s.Page.Locator("#Checkout")).ToBeVisibleAsync();
+        await s.Page.AssertNoError();
+    }
+
+    [Fact]
+    public async Task BecomeSubscriberOpensPlanCheckout()
+    {
+        await using var s = CreatePlaywrightTester();
+        await s.StartAsync();
+        await s.RegisterNewUser(true);
+        await s.CreateNewStore();
+        await s.GenerateWallet();
+        var appId = await CreateOpenPatronApp(s);
+
+        await s.Page.Locator("button[name='template'][value='personal']").ClickAsync();
+        await Expect(s.Page.Locator("#page-primary")).ToBeVisibleAsync();
+
+        await s.GoToUrl($"/apps/{appId}/openpatron");
+        await s.Page.GetByRole(AriaRole.Button, new() { Name = "Become a subscriber" }).First.ClickAsync();
+
+        await Expect(s.Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/plan-checkout/plancheckout_[^/?]+$"));
+        await Expect(s.Page.Locator("html[id^='PlanCheckout-']")).ToHaveCountAsync(1);
+        await s.Page.AssertNoError();
+    }
+
+    private static async Task<string> CreateOpenPatronApp(PlaywrightTester s)
+    {
+        await s.Page.Locator("#menu-item-OpenPatronPlugin").ClickAsync();
+        await s.Page.Locator("[name='AppName']").FillAsync("Checkout regression");
+        await s.ClickPagePrimary();
+        await Expect(s.Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/apps/[^/]+/settings/openpatron$"));
+        return s.Page.Url.Split('/')[^3];
+    }
 
     [Fact]
     public async Task PublicPageRendersBlocksInOrder()
