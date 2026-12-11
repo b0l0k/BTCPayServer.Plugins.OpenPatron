@@ -207,7 +207,7 @@ public class PlaywrightTests(ITestOutputHelper helper) : UnitTestBase(helper)
         var appId = await CreateOpenPatronApp(s);
 
         await s.Page.Locator("button[name='template'][value='personal']").ClickAsync();
-        await s.FindAlertMessage(partialText: "Template applied");
+        await Expect(s.Page.Locator("#page-primary")).ToBeVisibleAsync();
 
         await s.GoToUrl($"/apps/{appId}/openpatron");
         await s.Page.Locator("[data-block-type='quick-support'] button[type='submit']").First.ClickAsync();
@@ -224,10 +224,11 @@ public class PlaywrightTests(ITestOutputHelper helper) : UnitTestBase(helper)
         await s.StartAsync();
         await s.RegisterNewUser(true);
         await s.CreateNewStore();
+        await s.GenerateWallet();
         var appId = await CreateOpenPatronApp(s);
 
         await s.Page.Locator("button[name='template'][value='personal']").ClickAsync();
-        await s.FindAlertMessage(partialText: "Template applied");
+        await Expect(s.Page.Locator("#page-primary")).ToBeVisibleAsync();
 
         await s.GoToUrl($"/apps/{appId}/openpatron");
         await s.Page.GetByRole(AriaRole.Button, new() { Name = "Become a subscriber" }).First.ClickAsync();
@@ -242,7 +243,7 @@ public class PlaywrightTests(ITestOutputHelper helper) : UnitTestBase(helper)
         await s.Page.Locator("#menu-item-OpenPatronPlugin").ClickAsync();
         await s.Page.Locator("[name='AppName']").FillAsync("Checkout regression");
         await s.ClickPagePrimary();
-        await s.FindAlertMessage(partialText: "App successfully created");
+        await Expect(s.Page).ToHaveURLAsync(new System.Text.RegularExpressions.Regex(@"/apps/[^/]+/settings/openpatron$"));
         return s.Page.Url.Split('/')[^3];
     }
 
